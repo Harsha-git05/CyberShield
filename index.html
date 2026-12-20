@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield - Fraud Detection</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #080e1e;
+    color: white;
+}
+
+header {
+    background: #101a30;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    color: #00d9ff;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+.hero {
+    text-align: center;
+    padding: 80px 20px;
+    background: linear-gradient(135deg,#101a30,#172b50);
+}
+
+.hero h1 {
+    color: #00d9ff;
+    font-size: 38px;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    color: #bdc8dc;
+    margin-bottom: 25px;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    transition: 0.3s;
+}
+
+.main-btn, .scan-btn {
+    background: #00bde8;
+    color: #071323;
+    padding: 14px 30px;
+    border-radius: 25px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.scanner, .tips, .history {
+    text-align: center;
+    padding: 60px 10%;
+}
+
+h2 {
+    color: #00d9ff;
+    margin-bottom: 20px;
+}
+
+.type-btn {
+    padding: 13px 25px;
+    margin: 8px;
+    border: 1px solid #00d9ff;
+    border-radius: 25px;
+    background: transparent;
+    color: white;
+}
+
+.type-btn.active, .type-btn:hover {
+    background: #00bde8;
+    color: black;
+}
+
+textarea {
+    width: 85%;
+    height: 130px;
+    padding: 18px;
+    margin-top: 20px;
+    background: #15233d;
+    border: 1px solid #00d9ff;
+    border-radius: 12px;
+    color: white;
+    font-size: 15px;
+}
+
+.scan-btn {
+    display: block;
+    margin: 20px auto;
+}
+
+.result {
+    background: #14243e;
+    padding: 25px;
+    border-radius: 15px;
+    max-width: 600px;
+    margin: 25px auto;
+    text-align: left;
+}
+
+.progress {
+    background: #30405a;
+    height: 12px;
+    border-radius: 10px;
+    margin: 15px 0;
+    overflow: hidden;
+}
+
+#bar {
+    height: 100%;
+    width: 0%;
+    background: #00d9ff;
+    transition: 0.5s;
+}
+
+.result li {
+    margin: 12px 20px;
+}
+
+.hidden {
+    display: none;
+}
+
+.tip-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.tip-card {
+    background: #14243e;
+    padding: 25px;
+    border-radius: 15px;
+    width: 240px;
+}
+
+.tip-card h3 {
+    color: #00d9ff;
+    margin-bottom: 15px;
+}
+
+#historyList {
+    list-style: none;
+}
+
+#historyList li {
+    background: #14243e;
+    margin: 12px auto;
+    padding: 15px;
+    border-radius: 10px;
+    max-width: 600px;
+    overflow-wrap: anywhere;
+}
+
+.clear-btn {
+    background: #e34c5b;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 20px;
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: #101a30;
+    color: #bdc8dc;
+}
+
+@media(max-width:650px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav a {
+        margin: 5px;
+        font-size: 13px;
+    }
+
+    .hero h1 {
+        font-size: 28px;
+    }
+
+    textarea {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🛡 CyberShield</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#scanner">Scanner</a>
+        <a href="#tips">Safety Tips</a>
+        <a href="#history">History</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <h1>Stay Safe in the Digital World</h1>
+
+    <p>
+        Detect suspicious websites, fraudulent SMS
+        and phishing emails.
+    </p>
+
+    <a href="#scanner" class="main-btn">
+        Start Scanning →
+    </a>
+</section>
+
+<section class="scanner" id="scanner">
+
+    <h2>Security Scanner</h2>
+
+    <p>Select the content you want to analyze.</p>
+
+    <div>
+        <button class="type-btn active" data-type="url">
+            🌐 Scan URL
+        </button>
+
+        <button class="type-btn" data-type="sms">
+            📩 Check SMS
+        </button>
+
+        <button class="type-btn" data-type="email">
+            ✉ Scan Email
+        </button>
+    </div>
+
+    <textarea id="inputText"
+        placeholder="Enter website URL here..."></textarea>
+
+    <button class="scan-btn" id="scanBtn">
+        🔍 Analyze Now
+    </button>
+
+    <div class="result hidden" id="result">
+
+        <h2 id="risk"></h2>
+
+        <h3>Risk Score: <span id="score"></span>/100</h3>
+
+        <div class="progress">
+            <div id="bar"></div>
+        </div>
+
+        <h3>Detection Details</h3>
+
+        <ul id="reasons"></ul>
+
+        <p>
+            Automated preliminary assessment.
+            A low-risk score does not guarantee safety.
+        </p>
+
+    </div>
+
+</section>
+
+<section class="tips" id="tips">
+
+    <h2>Cyber Safety Tips</h2>
+
+    <div class="tip-container">
+
+        <div class="tip-card">
+            <h3>🔐 Protect OTP</h3>
+            <p>Never share OTP, PIN or passwords.</p>
+        </div>
+
+        <div class="tip-card">
+            <h3>🌐 Verify Links</h3>
+            <p>Check website addresses before opening.</p>
+        </div>
+
+        <div class="tip-card">
+            <h3>💳 Avoid Fraud</h3>
+            <p>Never pay unexpected fees to claim prizes.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="history" id="history">
+
+    <h2>Scan History</h2>
+
+    <ul id="historyList"></ul>
+
+    <button class="clear-btn" id="clearHistory">
+        Clear History
+    </button>
+
+</section>
+
+<footer>
+    <h3>🛡 CyberShield</h3>
+    <p>Your Digital Safety Companion</p>
+    <p>© 2026 CyberShield</p>
+</footer>
+
+<script>
+let selectedType = "url";
+
+const input = document.getElementById("inputText");
+const result = document.getElementById("result");
+
+// SELECT SCANNER
+
+document.querySelectorAll(".type-btn").forEach(btn => {
+
+    btn.addEventListener("click", () => {
+
+        document.querySelectorAll(".type-btn")
+            .forEach(b => b.classList.remove("active"));
+
+        btn.classList.add("active");
+
+        selectedType = btn.dataset.type;
+
+        const placeholders = {
+            url: "Enter website URL here...",
+            sms: "Paste suspicious SMS here...",
+            email: "Paste email content here..."
+        };
+
+        input.placeholder = placeholders[selectedType];
+        input.value = "";
+
+        result.classList.add("hidden");
+    });
+
+});
+
+// SCAN CONTENT
+
+document.getElementById("scanBtn")
+.addEventListener("click", async () => {
+
+    const text = input.value.trim();
+
+    if (!text) {
+        alert("Please enter content to scan!");
+        return;
+    }
+
+    const button = document.getElementById("scanBtn");
+
+    button.disabled = true;
+    button.textContent = "Analyzing...";
+
+    try {
+
+        const response = await fetch("/api/scan", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                text: text,
+                type: selectedType
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Scan failed");
+        }
+
+        document.getElementById("risk").textContent =
+            data.risk;
+
+        document.getElementById("score").textContent =
+            data.score;
+
+        const bar = document.getElementById("bar");
+
+        bar.style.width = data.score + "%";
+
+        bar.style.background =
+            data.score >= 60 ? "#ff4d5a" :
+            data.score >= 30 ? "#ffb547" :
+            "#00d68f";
+
+        const reasons = document.getElementById("reasons");
+
+        reasons.innerHTML = "";
+
+        data.reasons.forEach(reason => {
+
+            const li = document.createElement("li");
+
+            li.textContent = reason;
+
+            reasons.appendChild(li);
+
+        });
+
+        result.classList.remove("hidden");
+
+        saveHistory(selectedType, data.risk, text);
+
+    } catch(error) {
+
+        alert(error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "🔍 Analyze Now";
+
+    }
+
+});
+
+// HISTORY
+
+function saveHistory(type, risk, text) {
+
+    let history = JSON.parse(
+        localStorage.getItem("cyberHistory") || "[]"
+    );
+
+    history.unshift({
+        type,
+        risk,
+        text: text.slice(0, 100)
+    });
+
+    history = history.slice(0, 10);
+
+    localStorage.setItem(
+        "cyberHistory",
+        JSON.stringify(history)
+    );
+
+    displayHistory();
+}
+
+function displayHistory() {
+
+    const list = document.getElementById("historyList");
+
+    list.innerHTML = "";
+
+    const history = JSON.parse(
+        localStorage.getItem("cyberHistory") || "[]"
+    );
+
+    history.forEach(item => {
+
+        const li = document.createElement("li");
+
+        li.textContent =
+            item.type.toUpperCase() +
+            " | " + item.risk +
+            " | " + item.text;
+
+        list.appendChild(li);
+
+    });
+}
+
+document.getElementById("clearHistory")
+.addEventListener("click", () => {
+
+    localStorage.removeItem("cyberHistory");
+    displayHistory();
+
+});
+
+displayHistory();
+</script>
+
+</body>
+</html>
